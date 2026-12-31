@@ -13,39 +13,51 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#101d4a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/shantell-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="app.js?v=2">
 <style>
-:root{--night:#101d4a;--snow:#eaf0ff;--lamp:#ffd27a;--ink:#2b1a3d}
+@font-face{font-family:"Shantell Sans";font-weight:300 800;font-display:swap;src:url(assets/shantell-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Shantell Sans";font-weight:300 800;font-display:swap;src:url(assets/shantell-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{--night:#0d1743;--snow:#eaf0ff;--lamp:#ffd27a;--ink:#2b1a3d;--out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:var(--night);color:var(--snow);
-  font-family:"Shantell Sans","Trebuchet MS",sans-serif;font-weight:500}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-.top{position:fixed;left:0;right:0;top:max(5vh,22px);text-align:center;padding:0 20px;transition:opacity .5s;pointer-events:none}
-.top h1{font-size:clamp(30px,5vw,58px);font-weight:800;line-height:1.1;text-wrap:balance}
-.top p{margin-top:6px;font-size:clamp(16px,1.6vw,20px);color:#c3cff5}
-.bottom{position:fixed;left:0;right:0;bottom:max(3.5vh,18px);display:flex;justify-content:center;padding:0 20px}
-.bottom p{color:#26356b;font-size:17px;text-align:center}
-button{font:inherit;font-weight:800;font-size:19px;color:var(--ink);background:var(--lamp);border:0;border-radius:14px;
-  padding:15px 26px;cursor:pointer;box-shadow:0 5px 0 #c98a35;touch-action:manipulation}
-button:hover{background:#ffdf9c}
-button:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a35}
-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-#open{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes pop{from{transform:scale(0)}}
-.msg{position:fixed;left:50%;width:min(620px,calc(100% - 44px));transform:translateX(-50%);text-align:center;pointer-events:none}
-.msg p{font-size:clamp(17px,2.1vw,23px);line-height:1.5;text-wrap:pretty;margin-bottom:.7em;
-  text-shadow:0 0 14px var(--night),0 0 5px var(--night);animation:rise .9s ease-out both}
-.msg p:nth-of-type(1){animation-delay:3s}
-.msg p:nth-of-type(2){animation-delay:4.4s}
-.msg button{pointer-events:auto;margin-top:6px;animation:rise .9s 5.8s ease-out both}
-@keyframes rise{from{opacity:0}}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--snow);font-family:"Shantell Sans","Trebuchet MS",sans-serif;font-weight:500;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#veil,#flash{position:fixed;inset:0;pointer-events:none}
+#veil{background:var(--night)}
+#flash{background:#eaf6ff;opacity:0;z-index:4}
+.top{position:fixed;left:0;right:0;top:max(4.2vh,16px);text-align:center;padding:0 20px;pointer-events:none}
+.top h1{font-size:clamp(30px,4.6vw,56px);font-weight:800;line-height:1.1;text-wrap:balance}
+.top p{margin-top:4px;font-size:clamp(16px,1.5vw,20px);color:#cbd5f8}
+.top h1,.top p,.msg p{text-shadow:0 0 16px var(--night),0 1px 4px var(--night)}
+.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 14px;pointer-events:none}
+#count{color:var(--snow);font-size:16px;text-align:center;text-shadow:0 0 12px #1d2a66,0 0 5px #1d2a66,0 0 2px #1d2a66;font-weight:600}
+button{font:inherit;font-weight:800;font-size:18px;color:var(--ink);background:var(--lamp);border:0;border-radius:14px;padding:14px 24px;cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:transform 160ms var(--out),background-color 160ms ease}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+/* вкладка торчит из-за нижнего края экрана */
+#open{border-radius:20px 20px 0 0;padding:15px 30px calc(17px + env(safe-area-inset-bottom));transform-origin:50% 100%;box-shadow:0 -6px 26px rgba(43,26,61,.28)}
+#openLabel{white-space:nowrap}
+#open::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:rgba(43,26,61,.35);margin:-5px auto 9px}
+#open.ready{animation:call 2.6s var(--out) infinite}
+@keyframes call{0%,60%,100%{transform:none}72%{transform:translateY(-7px)}84%{transform:none}}
+#open.ready:active{animation:none;transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){button:hover{background:#ffe0a0}}
+.toast{position:fixed;left:50%;bottom:78px;width:max-content;max-width:min(400px,calc(100% - 32px));padding:12px 20px 13px;border-radius:16px;background:#131d50;color:var(--snow);text-align:center;pointer-events:none;z-index:2;opacity:0;transform:translate(-50%,16px);transition:opacity 200ms var(--out),transform 200ms var(--out)}
+.toast.on{opacity:1;transform:translate(-50%,0);transition-duration:350ms}
+.toast b{display:block;font-weight:800;font-size:19px;color:var(--lamp)}
+.toast span{font-size:16px;line-height:1.35}
+.msg{position:fixed;left:50%;width:min(640px,calc(100% - 40px));transform:translateX(-50%);text-align:center;pointer-events:none;visibility:hidden}
+.msg p{font-size:clamp(17px,1.9vw,23px);line-height:1.45;text-wrap:pretty;margin-bottom:.6em}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+#home{background:#26357c;color:var(--snow)}
+@media (hover:hover) and (pointer:fine){#home:hover{background:#334596}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-[hidden]{display:none!important}
-@media (max-height:500px){.top h1{font-size:24px}.top p{display:none}.top{top:8px}.msg p{font-size:15px;line-height:1.35}
-  button{padding:9px 20px;font-size:16px}.bottom{bottom:8px}}
-@media (prefers-reduced-motion:reduce){#open,.msg p,.msg button{animation:none}}
+h2:focus{outline:none}
+@media (max-width:420px){button{font-size:17px;padding:13px 18px}}
+@media (max-width:380px){#open{font-size:16px;padding-left:20px;padding-right:20px}#count{font-size:15px}}
+@media (max-height:500px){.top{top:5px}.top h1{font-size:22px}.top p{display:none}.msg p{font-size:15px;line-height:1.3;margin-bottom:.35em}button{font-size:15px;padding:9px 18px}
+ #count{display:none}#open{padding:9px 24px 10px}.row{margin-top:6px}.toast{bottom:60px}}
+@media (prefers-reduced-motion:reduce){#open.ready{animation:none}.toast{transform:translate(-50%,0)}button{transition:none}}
 </style>
 </head>
 <body>
@@ -55,246 +67,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
   <p id="sub">Полночь по UTC+5</p>
 </header>
 <p class="sr" id="live" role="status"></p>
+<div class="toast" id="toast" role="status"><b id="film"></b><span id="fact"></span></div>
 <div class="bottom" id="bottom">
-  <p id="wait">Поздравление откроется в полночь</p>
-  <button id="open" hidden>Открыть поздравление</button>
+  <p id="count">Во дворе спрятано 6 фильмов, нажимай</p>
+  <button id="open"><span id="openLabel">Открыть поздравление сейчас</span></button>
 </div>
-<main class="msg" id="msg" hidden>
+<main class="msg" id="msg">
   <h2 class="sr" tabindex="-1" id="greet">С Новым годом!</h2>
   <!-- Текст поздравления: меняй здесь -->
-  <p>Пусть в 2027-м дома будет тепло, рядом будут свои люди, а хороших новостей придёт больше, чем сообщений в полночь.</p>
-  <p>Здоровья, сил и времени на то, что любишь. И пусть желание, загаданное сегодня, сбудется раньше, чем растает снег.</p>
-  <button id="salute">Запустить салют</button>
+  <p>Пусть 2027-й будет как хорошее новогоднее кино: тёплый, смешной и со счастливым финалом.</p>
+  <p>Пусть дома никого не забудут, нужная дверь откроется даже на чужой улице, а в прошлом не захочется менять ни минуты.</p>
+  <div class="row"><button id="salute">Запустить салют</button><button id="home">Вернуться во двор</button></div>
 </main>
-<script>
-const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');
-const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// Полночь 1 января 2027 по UTC+5. ?test в адресе: проверка, полночь через 12 секунд
-const q=new URLSearchParams(location.search);
-const TARGET=q.has('test')?Date.now()+(+q.get('test')||12)*1000:Date.parse('2027-01-01T00:00:00+05:00');
-
-const F={0:'01110 10001 10001 10001 10001 10001 01110',1:'00100 01100 00100 00100 00100 00100 01110',
-2:'01110 10001 00001 00110 01000 10000 11111',3:'11110 00001 00001 01110 00001 00001 11110',
-4:'00010 00110 01010 10010 11111 00010 00010',5:'11111 10000 11110 00001 00001 10001 01110',
-6:'00110 01000 10000 11110 10001 10001 01110',7:'11111 00001 00010 00100 01000 01000 01000',
-8:'01110 10001 10001 01110 10001 10001 01110',9:'01110 10001 10001 01111 00001 00010 01100',
-':':'0 0 1 0 1 0 0'};
-const LAMP=['#ffd27a','#ffcb66','#ffdf9a','#ffc37a','#ffe3a8'];
-const PARTY=['#ff6b8b','#ffd27a','#7de3c3','#8fb8ff','#ff9f5a','#d79bff'];
-
-let W,H,D,tall,B,base,cells=[],flakes=[],rockets=[],sparks=[],stars=[],letters=[],T=null,glow;
-let phase='wait', shown='', pan=0, openedAt=0, flash=0, nextShot=0;
-
-function size(){
-  D=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
-  cv.width=W*D; cv.height=H*D;
-  tall=W/H<.95;
-  const cols=tall?15:43, rows=tall?25:11;
-  const topRoom=H<500?52:Math.max(H*.2,130), ground=H<500?62:Math.max(H*.15,104);
-  let cw=Math.min((W-(tall?28:60))/(cols+.6), 34), ch=Math.min(cw*1.28,(H-topRoom-ground)/(rows+1.3));
-  if(ch<cw*.8) cw=ch/.8;
-  const bw=cw*(cols+.6), bh=ch*(rows+1.3);
-  B={cols,rows,cw,ch,bw,bh,x:(W-bw)/2,y:H-ground-bh+4,ground};
-  cells=Array.from({length:cols*rows},()=>({v:0,to:0,d:0,c:pick(LAMP),p:pick(PARTY),k:Math.random(),s:R(0,9)}));
-  shown='';
-  stars=Array.from({length:W*H/9000|0},()=>[R(0,W),R(-H*.7,H*.6),R(.5,1.5),R(0,7)]);
-  const n=calm?50:Math.min(260,W*H/5000|0);
-  flakes=Array.from({length:n},()=>{const z=R(.3,1);return{x:R(0,W),y:R(0,H),z,p:R(0,7)}});
-  drawBase(); layoutText();
-}
-function drawBase(){
-  base=document.createElement('canvas'); base.width=W*D; base.height=(B.bh+60)*D;
-  const b=base.getContext('2d'); b.scale(D,D); b.translate(0,40);
-  const {x,bw,bh,cw,ch,cols,rows}=B;
-  // антенны
-  b.strokeStyle='#33427d'; b.lineWidth=2; b.beginPath();
-  for(const f of [.16,.2,.78]){const ax=x+bw*f,h=f==.2?18:30; b.moveTo(ax,0);b.lineTo(ax,-h);b.moveTo(ax-8,-h+5);b.lineTo(ax+8,-h+5);b.moveTo(ax-5,-h+11);b.lineTo(ax+5,-h+11)}
-  b.stroke();
-  const gr=b.createLinearGradient(0,0,0,bh); gr.addColorStop(0,'#33437f'); gr.addColorStop(1,'#46589a');
-  b.fillStyle=gr; b.fillRect(x,0,bw,bh+20);
-  // швы панелей
-  b.strokeStyle='rgba(16,26,68,.45)'; b.lineWidth=1; b.beginPath();
-  for(let r=1;r<=rows;r++){const y=ch*(r+.3);b.moveTo(x,y);b.lineTo(x+bw,y)}
-  for(let c=2;c<cols;c+=2){const X=x+cw*(c+.3);b.moveTo(X,0);b.lineTo(X,bh)}
-  b.stroke();
-  for(let i=0;i<cells.length;i++){const [wx,wy,ww,wh]=win(i);
-    b.fillStyle='#22306a';b.fillRect(wx,wy-B.y,ww,wh);
-    b.fillStyle='rgba(234,240,255,.2)';b.fillRect(wx-1,wy-B.y+wh,ww+2,Math.max(1.5,ch*.06))}
-  // подъезды
-  const doors=tall?1:4;
-  for(let i=0;i<doors;i++){const X=x+bw*(i+.5)/doors,dw=Math.max(cw*.8,12),dh=ch*.72;
-    b.fillStyle='#ffc37a';b.fillRect(X-dw/2,bh-dh,dw,dh+20);
-    b.fillStyle='#5a3550';b.fillRect(X-dw/2+2,bh-dh+4,dw-4,dh+20);
-    b.fillStyle='#eaf0ff';b.fillRect(X-dw*.8,bh-dh-4,dw*1.6,4)}
-  // снег на крыше
-  b.fillStyle='#eaf0ff'; b.beginPath(); b.moveTo(x-6,4);
-  for(let X=x-6;X<=x+bw+6;X+=6) b.lineTo(X,-5-3*Math.sin(X*.05)-2*Math.sin(X*.13));
-  b.lineTo(x+bw+6,4); b.fill();
-}
-function win(i){const c=i%B.cols,r=i/B.cols|0;
-  return[B.x+B.cw*(c+.3+.14),B.y+B.ch*(r+.3+.16),B.cw*.72,B.ch*.68]}
-
-function show(text){            // text: строки цифр, каждая на своём этаже
-  const key=text.join('|'); if(key===shown) return; shown=key;
-  const on=new Set(), hgt=text.length*7+(text.length-1);
-  let r0=Math.floor((B.rows-hgt)/2);
-  for(const line of text){
-    const gap=tall?2:1; let w=-gap; for(const ch of line) w+=(ch===':'?1:5)+gap;
-    let c0=Math.floor((B.cols-w)/2);
-    for(const ch of line){const m=F[ch].split(' ');
-      m.forEach((s,r)=>[...s].forEach((b,c)=>{if(b==='1')on.add((r0+r)*B.cols+c0+c)}));
-      c0+=m[0].length+gap}
-    r0+=8;
-  }
-  const now=performance.now();
-  cells.forEach((c,i)=>{const t=on.has(i)?1:0; if(t!==c.to){c.to=t;c.d=now+R(0,calm?0:170)}});
-}
-
-function layoutText(){
-  const lines=tall?['С Новым','годом!']:['С Новым годом!'];
-  const fs=tall?Math.min(W*.2,H*.12):Math.min(W*.105,H*.19);
-  const y0=Math.max(H*.055,16)+fs*.55, lh=fs*1.02;
-  T={lines,fs,y0,lh,font:`800 ${fs}px "Shantell Sans","Trebuchet MS",sans-serif`};
-  $('msg').style.top=(y0+lh*(lines.length-1)+fs*.78)+'px';
-  glow=document.createElement('canvas'); glow.width=W*D; glow.height=Math.ceil((y0+lh*lines.length+fs)*D);
-  const o=glow.getContext('2d'); o.scale(D,D); o.font=T.font; o.textAlign='center'; o.textBaseline='middle';
-  o.shadowColor='#ff9f5a'; o.shadowBlur=26*D; o.fillStyle='#fff1cf';
-  lines.forEach((l,i)=>o.fillText(l,W/2,y0+i*lh));
-  if(phase==='open') buildLetters(true);
-}
-function buildLetters(instant){
-  const o=document.createElement('canvas'); o.width=W; o.height=Math.ceil(T.y0+T.lh*T.lines.length+T.fs);
-  const x=o.getContext('2d',{willReadFrequently:true});
-  x.font=T.font;x.textAlign='center';x.textBaseline='middle';
-  T.lines.forEach((l,i)=>x.fillText(l,W/2,T.y0+i*T.lh));
-  const d=x.getImageData(0,0,o.width,o.height).data, st=Math.max(3,T.fs/24);
-  letters=[];
-  for(let y=0;y<o.height;y+=st)for(let X=0;X<W;X+=st)
-    if(d[((y|0)*o.width+(X|0))*4+3]>120){
-      const a=R(0,6.283),s=Math.sqrt(Math.random())*Math.min(W,H)*.42;
-      letters.push({tx:X,ty:y,bx:W/2+Math.cos(a)*s,by:H*.36+Math.sin(a)*s,c:pick(PARTY),r:st*R(.36,.58),p:R(0,7),
-        w:R(0,.5),inst:instant||calm})}
-}
-
-function rocket(x,y){ if(rockets.length>7||sparks.length>1500)return;
-  const ty=y??R(H*.08,H*.42);
-  rockets.push({x:x??R(W*.08,W*.92),y:H*.95,ty,v:Math.sqrt(2*620*(H*.95-ty)),c:pick(PARTY)}) }
-function burst(x,y,c){ flash=Math.min(1,flash+.5);
-  const n=calm?36:90,s=Math.min(W,H)*R(.32,.55),c2=Math.random()<.4?pick(PARTY):c,ring=Math.random()<.3;
-  for(let i=0;i<n;i++){const a=R(0,6.283),v=ring?s*R(.92,1):s*Math.sqrt(Math.random());
-    sparks.push({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:R(1,1.9),c:i%3?c:c2})}}
-
-const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, cl=t=>Math.max(0,Math.min(1,t));
-let last=performance.now();
-function frame(now){
-  const dt=Math.min(.05,(now-last)/1000); last=now;
-  tick();
-  if(phase!=='wait'&&now>nextShot){rocket();nextShot=now+(calm?3500:phase==='open'?R(1100,2300):R(450,1100))}
-  if(phase==='open') pan=calm?1:ease(cl((now-openedAt)/2000));
-  const drop=pan*(B.bh+B.ground-Math.max(H*.13,56));
-  g.setTransform(D,0,0,D,0,0);
-  const sky=g.createLinearGradient(0,-H*.5+drop*.5,0,H+drop*.5);
-  sky.addColorStop(0,'#0a1236');sky.addColorStop(.55,'#1a2a66');sky.addColorStop(1,'#6a5a9c');
-  g.fillStyle=sky;g.fillRect(0,0,W,H);
-  g.fillStyle='#fff';
-  for(const s of stars){g.globalAlpha=.35+.35*Math.sin(now/900+s[3]);g.fillRect(s[0],s[1]+drop*.4,s[2],s[2])}
-  g.globalAlpha=1;
-  if(flash>.01){g.globalAlpha=flash*.16;g.fillStyle='#ffc9d8';g.fillRect(0,0,W,H);g.globalAlpha=1;flash*=Math.exp(-dt*4)}
-  // салют
-  g.globalCompositeOperation='lighter';g.lineCap='round';
-  rockets=rockets.filter(r=>{r.v-=620*dt;r.y-=Math.max(r.v,20)*dt;
-    g.strokeStyle=r.c;g.lineWidth=2.5;g.beginPath();g.moveTo(r.x,r.y);g.lineTo(r.x,r.y+16);g.stroke();
-    if(r.y<=r.ty||r.v<=30){burst(r.x,r.y,r.c);return false}return true});
-  const dr=Math.exp(-dt*1.9);
-  sparks=sparks.filter(p=>{p.l+=dt;if(p.l>p.m)return false;
-    p.vx*=dr;p.vy=p.vy*dr+70*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
-    p.px+=(p.x-p.px)*Math.min(1,dt*9);p.py+=(p.y-p.py)*Math.min(1,dt*9);
-    g.globalAlpha=(1-p.l/p.m)*(phase==='open'?.6:1);g.strokeStyle=p.c;g.lineWidth=2.2;
-    g.beginPath();g.moveTo(p.px,p.py);g.lineTo(p.x+.1,p.y);g.stroke();return true});
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  // дом
-  g.save();g.translate(0,drop);
-  g.drawImage(base,0,B.y-40,W,B.bh+60);
-  for(let i=0;i<cells.length;i++){const c=cells[i];
-    if(now>c.d)c.v+=(c.to-c.v)*Math.min(1,dt*16);
-    const [x,y,w,h]=win(i);
-    if(c.v>.02){
-      g.globalAlpha=c.v;g.fillStyle=phase==='wait'?c.c:c.p;
-      g.globalAlpha=c.v*.42;g.fillRect(x-B.cw*.14,y-B.ch*.16,B.cw,B.ch);
-      g.globalAlpha=c.v;g.fillRect(x,y,w,h);
-      if(c.k<.3){g.fillStyle='rgba(190,70,80,.4)';g.fillRect(x,y,w*.2,h);g.fillRect(x+w*.8,y,w*.2,h)}
-      else if(c.k<.35&&w>10){g.fillStyle='#2f7d5b';g.beginPath();g.moveTo(x+w*.5,y+h*.2);g.lineTo(x+w*.82,y+h);g.lineTo(x+w*.18,y+h);g.fill()}
-      g.fillStyle='rgba(70,45,60,.45)';g.fillRect(x+w*.48,y,Math.max(1,w*.05),h);
-    }else if(c.k>.975){g.globalAlpha=.28+.1*Math.sin(now/170+c.s)*Math.sin(now/410);g.fillStyle='#7fa6ff';g.fillRect(x,y,w,h)}
-    g.globalAlpha=1}
-  // двор
-  const gy=H-B.ground;
-  g.fillStyle='#c9d5f7';g.beginPath();g.moveTo(0,H+80);
-  for(let x=0;x<=W+20;x+=20)g.lineTo(x,gy+6+6*Math.sin(x*.012+1));
-  g.lineTo(W,H+80);g.fill();
-  tree(W*(tall?.88:.93),gy+B.ground*.42,Math.min(B.ground*(tall?1:1.25),150),now);
-  g.fillStyle='#eaf0ff';g.beginPath();g.moveTo(0,H+80);
-  for(let x=0;x<=W+20;x+=20)g.lineTo(x,gy+B.ground*.4+7*Math.sin(x*.009+4));
-  g.lineTo(W,H+80);g.fill();
-  g.restore();
-  if(phase==='open') drawLetters(now);
-  // снег
-  g.fillStyle='#fff';
-  for(const f of flakes){f.y+=(24+52*f.z)*dt;f.x+=Math.sin(now/1300+f.p)*14*f.z*dt;
-    if(f.y>H+5){f.y=-5;f.x=R(0,W)}
-    g.globalAlpha=.3+.55*f.z;g.beginPath();g.arc(f.x,f.y,.7+1.9*f.z,0,6.283);g.fill()}
-  g.globalAlpha=1;
-  requestAnimationFrame(frame);
-}
-function tree(x,y,h,now){
-  g.fillStyle='#5a3550';g.fillRect(x-h*.04,y-h*.12,h*.08,h*.16);
-  for(let i=0;i<3;i++){const t=y-h*(.42+i*.23),b=y-h*(.08+i*.23),w=h*(.34-i*.075);
-    g.fillStyle=['#1f5c4a','#26705a','#2f8469'][i];g.beginPath();g.moveTo(x,t-h*.08);g.lineTo(x+w,b);g.quadraticCurveTo(x,b+h*.06,x-w,b);g.fill();
-    for(let k=-2;k<=2;k++){g.globalAlpha=.55+.45*Math.sin(now/420+k*2+i);g.fillStyle=PARTY[(k+2+i*2)%6];
-      g.beginPath();g.arc(x+k*w*.36,b-h*.035+(2-Math.abs(k))*h*.012,h*.018+1,0,6.283);g.fill()}g.globalAlpha=1}
-  g.fillStyle='#ffd27a';g.beginPath();
-  for(let i=0;i<10;i++){const a=-1.571+i*.6283,r=h*(i%2?.03:.07);g.lineTo(x+Math.cos(a)*r,y-h*.97+Math.sin(a)*r)}g.fill();
-}
-function drawLetters(now){           // искры салюта слетаются в буквы
-  const t=(now-openedAt)/1000-.9; let solid=0;
-  if(t<0&&!calm) return;
-  for(const p of letters){
-    const out=p.inst?1:1-Math.pow(1-cl(t/.7),3), back=p.inst?1:ease(cl((t-.65-p.w)/1.3));
-    const ex=W/2+(p.bx-W/2)*out, ey=H*.36+(p.by-H*.36)*out+(1-back)*Math.max(0,t-.5)*22;
-    const x=ex+(p.tx-ex)*back, y=ey+(p.ty-ey)*back;
-    g.globalAlpha=.75+.25*Math.sin(now/300+p.p);g.fillStyle=p.c;
-    g.beginPath();g.arc(x,y,p.r*(1+.7*(1-back)),0,6.283);g.fill()}
-  solid=letters[0]?.inst?1:cl((t-2.2)/.8);
-  if(solid>0){g.globalAlpha=solid*.92;g.drawImage(glow,0,0,W,glow.height/D);
-    // мерцание поверх букв
-    for(let i=0;i<letters.length;i+=5){const p=letters[i],s=Math.sin(now/380+p.p*9);
-      if(s>.55){g.globalAlpha=solid*(s-.55)*2;g.fillStyle=p.c;g.beginPath();g.arc(p.tx,p.ty,p.r*1.15,0,6.283);g.fill()}}}
-  g.globalAlpha=1;
-}
-
-let said='';
-function tick(){
-  if(phase!=='wait'){show(tall?['20','27']:['2027']);return}
-  const s=Math.ceil((TARGET-Date.now())/1000);
-  if(s<=0){midnight();return}
-  const p=n=>String(n).padStart(2,'0'),a=[p(Math.min(99,s/3600|0)),p((s/60|0)%60),p(s%60)];
-  show(tall?a:[a.join(':')]);
-  if(s<=60&&$('title').textContent!=='Загадывай желание'){$('title').textContent='Загадывай желание';$('sub').textContent='Осталось меньше минуты'}
-  const m=a[0]+a[1]; if(m!==said){said=m;$('live').textContent=`До Нового года ${+a[0]} ч ${+a[1]} мин`}
-}
-function midnight(){
-  phase='party'; $('title').textContent='Наступил 2027-й'; $('sub').textContent='Для тебя есть поздравление';
-  $('live').textContent='Новый год наступил'; $('wait').hidden=true; $('open').hidden=false;
-  if(!calm) for(let i=0;i<4;i++)setTimeout(rocket,i*180);
-}
-$('open').onclick=()=>{ phase='open';openedAt=performance.now();buildLetters(false);
-  $('top').style.opacity=0;$('top').setAttribute('aria-hidden','true');$('bottom').hidden=true;$('msg').hidden=false;$('greet').focus({preventScroll:true}) };
-$('salute').onclick=()=>{for(let i=0;i<5;i++)setTimeout(rocket,i*140)};
-cv.onclick=e=>{if(phase!=='wait')rocket(e.clientX,Math.min(e.clientY,H*.7))};
-addEventListener('resize',size);
-size(); document.fonts.load('800 40px "Shantell Sans"','Новым').then(layoutText).catch(()=>{});
-requestAnimationFrame(frame);
-</script>
+<div id="flash"></div><div id="veil"></div>
+<script type="module" src="app.js?v=2"></script>
+<noscript>Для открытки нужен JavaScript. С Новым 2027 годом!</noscript>
 </body>
 </html>

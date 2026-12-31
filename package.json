@@ -1,0 +1,1 @@
+{"name":"new-year-2027","private":true,"type":"module","scripts":{"build":"esbuild src/app.js --bundle --minify --format=esm --loader:.json=json --outfile=app.js"},"dependencies":{"three":"0.186.0","gsap":"^3.13.0"},"devDependencies":{"esbuild":"^0.25.0"}}
